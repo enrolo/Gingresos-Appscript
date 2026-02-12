@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: Arial; padding: 10px; }
+      label { display: block; margin-top: 10px; }
+      input, select, textarea {
+        width: 100%;
+        padding: 5px;
+      }
+      button {
+        margin-top: 15px;
+        padding: 8px 12px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <h3>Nuevo Ingreso de Equipo</h3>
+
+    <label>Cliente</label>
+    <!--<select id="cliente"></select> -->
+    <select id="cliente" onchange="actualizarCentrosCosto()"></select>
+    <label>Marca</label>
+   <!-- <input type="text" id="marca"> -->
+    <select id="marca" onchange="actualizarModelos()"></select>
+
+    <label>Modelo</label>
+    <!--<input type="text" id="modelo">-->
+    <select id="modelo"></select>
+
+    <label>Serial Equipo</label>
+    <input type="text" id="serial">
+
+    <label>Centro de Costo</label>
+    <select id="centroCosto"></select>
+
+    <label>Observaciones</label>
+    <textarea id="obs"></textarea>
+
+    <button onclick="guardar()">Guardar</button>
+
+    <div id="errorMsg"
+         style="display:none; color:#b00020; margin-top:10px; font-weight:500;">
+    </div>
+
+    <!-- Datos inyectados desde el Controller para clientes -->
+    <script>
+      const CLIENTES = <?!= JSON.stringify(clientes) ?>;
+
+      const selectCliente = document.getElementById('cliente');
+      selectCliente.innerHTML = '<option value="">Seleccione cliente</option>';
+
+      CLIENTES.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        selectCliente.appendChild(opt);
+      });
+    </script>
+
+    <!-- Datos inyectados desde el Controller para marcas de hoja "equipos" -->
+    <script>
+      const MARCAS = <?!= JSON.stringify(marcas) ?>;
+
+      const selectMarca = document.getElementById('marca');
+      selectMarca.innerHTML = '<option value="">Seleccione marca del equipo</option>';
+
+      MARCAS.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        selectMarca.appendChild(opt);
+      });
+    </script>
+
+
+    <!-- Datos inyectados desde el Controller para modelos (temporal) -->
+    <!--<script>
+      const MODELOS = <?!= JSON.stringify(modelos) ?>;
+
+      const selectModelo = document.getElementById('modelo');
+      selectModelo.innerHTML = '<option value="">Seleccione modelo del equipo</option>';
+
+      MODELOS.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        selectModelo.appendChild(opt);
+      });
+    </script>-->
+
+    <script>
+      const MODELOS_POR_MARCA = <?!= JSON.stringify(modelos) ?>;
+      console.log('MODELOS_POR_MARCA:', MODELOS_POR_MARCA);
+
+      function actualizarModelos() {
+        const marca = document.getElementById('marca').value;
+        const selectModelo = document.getElementById('modelo');
+
+        selectModelo.innerHTML = '<option value="">Seleccione modelo del equipo</option>';
+
+        if (!MODELOS_POR_MARCA[marca]) return;
+
+        MODELOS_POR_MARCA[marca].forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m;
+          opt.textContent = m;
+          selectModelo.appendChild(opt);
+        });
+      }
+    </script>
+
+    <script>
+      const CENTROS_POR_CLIENTE = <?!= JSON.stringify(centrosCosto) ?>;
+      function actualizarCentrosCosto() {
+        const cliente = document.getElementById('cliente').value;
+        const selectCentro = document.getElementById('centroCosto');
+
+        selectCentro.innerHTML = '<option value="">Seleccione centro de costo</option>';
+
+        if (!CENTROS_POR_CLIENTE[cliente]) return;
+
+        CENTROS_POR_CLIENTE[cliente].forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          selectCentro.appendChild(opt);
+        });
+      }
+    </script>
+
+
+
+    <!-- Lógica mínima de vista -->
+    <script>
+      function mostrarError(texto) {
+        const div = document.getElementById('errorMsg');
+        div.textContent = texto;
+        div.style.display = 'block';
+      }
+
+      function guardar() {
+        const data = {
+          cliente: document.getElementById('cliente').value.trim(),
+          marca: document.getElementById('marca').value.trim(),
+          modelo: document.getElementById('modelo').value.trim(),
+          serial: document.getElementById('serial').value.trim(),
+          centroCosto: document.getElementById('centroCosto').value,
+          obs: document.getElementById('obs').value.trim()
+        };
+
+        if (!data.cliente || !data.marca || !data.modelo || !data.serial) {
+          mostrarError('Debes completar todos los campos obligatorios.');
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(() => google.script.host.close())
+          .withFailureHandler(err => mostrarError(err.message))
+          .guardarNuevoIngreso(data);
+      }
+    </script>
+
+  </body>
+</html>
