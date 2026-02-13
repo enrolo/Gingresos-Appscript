@@ -122,4 +122,29 @@ Models.CentrosCosto = {
   }
 };
 
+Models.Seriales = {
+  listar() {
+    const sheet = SpreadsheetApp
+      .getActiveSpreadsheet()
+      .getSheetByName('SERIALES');
+
+    if (!sheet) throw new Error('No existe la hoja SERIALES');
+
+    const lastRow = sheet.getLastRow();
+    if (lastRow < 2) return [];
+
+    return sheet
+      .getRange(2, 1, lastRow - 1, 4)
+      .getValues();
+  },
+
+  agregar(fila) {
+    const sheet = SpreadsheetApp
+      .getActiveSpreadsheet()
+      .getSheetByName('SERIALES');
+
+    sheet.appendRow(fila);
+  }
+};
+
 

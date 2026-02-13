@@ -39,8 +39,11 @@ Controllers.NuevoIngreso = {
 
     // 2️⃣ Delegar la lógica de negocio al Service
     Services.Ingresos.guardar(data);
+    
+    // 3️⃣ Registrar el serial en la lista de seriales (si no existe)
+    Services.Seriales.registrarSiNoExiste(data);
 
-    // 3️⃣ Respuesta simple a la vista
+    // 4️⃣ Respuesta simple a la vista
     return { ok: true };
   }
 };

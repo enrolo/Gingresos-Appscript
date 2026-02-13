@@ -97,6 +97,47 @@ Services.CentrosCosto = {
   }
 };
 
+//registro de seriales, si no existe la inserta, si existe no hace nada
+Services.Seriales = {
+  getLista() {
+    const props = PropertiesService.getScriptProperties();
+    const cached = props.getProperty('seriales');
+
+    if (cached) {
+      return JSON.parse(cached);
+    }
+
+    const data = Models.Seriales.listar();
+
+    const lista = data.map(row => row[0]); // solo serial
+
+    props.setProperty('seriales', JSON.stringify(lista));
+
+    return lista;
+  },
+
+  registrarSiNoExiste(data) {
+    const serial = data.serial.trim();
+    if (!serial) return;
+
+    const lista = this.getLista();
+
+    if (lista.includes(serial)) return;
+
+    // Guardar en hoja
+    Models.Seriales.agregar([
+      serial,
+      data.cliente,
+      data.marca,
+      data.modelo
+    ]);
+
+    // Limpiar cache
+    PropertiesService
+      .getScriptProperties()
+      .deleteProperty('seriales');
+  }
+};
 
 Services.Ingresos = {
   guardar(data) {
