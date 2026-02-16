@@ -1,0 +1,10 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "checkJs": true,
+    "types": ["google-apps-script"],
+    "strict": true
+  },
+  "include": ["src/**/*.js"],
+  "exclude": ["node_modules"]
+}

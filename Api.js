@@ -1,12 +1,12 @@
-/** lalala
+/**
  * =========================
  * TRIGGERS
  * =========================
  */
 
-function onOpen(e) {
+/*function onOpen(e) {
   Bootstrap.init();
-}
+}*/
 
 
 /**

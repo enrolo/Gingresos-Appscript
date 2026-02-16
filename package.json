@@ -1,0 +1,24 @@
+{
+  "name": "taller",
+  "version": "1.0.0",
+  "description": "Sistema de gestión de mantención de equipos para la industria acuícola",
+  "main": "Api.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxyselecdepb/Gingresos-Appscript.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/oxyselecdepb/Gingresos-Appscript/issues"
+  },
+  "homepage": "https://github.com/oxyselecdepb/Gingresos-Appscript#readme",
+  "devDependencies": {
+    "@types/google-apps-script": "^2.0.8"
+  }
+}
