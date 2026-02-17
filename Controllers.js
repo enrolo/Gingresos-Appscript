@@ -18,7 +18,7 @@ Controllers.NuevoIngreso = {
     template.marcas = marcas;
     template.modelos = modelos;
     template.centrosCosto = centrosCosto;
-    template.seriales = seriales;
+    //template.seriales = seriales;
     
     const html = template
       .evaluate()
