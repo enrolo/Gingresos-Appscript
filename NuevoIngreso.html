@@ -75,22 +75,6 @@
       });
     </script>
 
-
-    <!-- Datos inyectados desde el Controller para modelos (temporal) -->
-    <!--<script>
-      const MODELOS = <?!= JSON.stringify(modelos) ?>;
-
-      const selectModelo = document.getElementById('modelo');
-      selectModelo.innerHTML = '<option value="">Seleccione modelo del equipo</option>';
-
-      MODELOS.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c;
-        opt.textContent = c;
-        selectModelo.appendChild(opt);
-      });
-    </script>-->
-
     <script>
       const MODELOS_POR_MARCA = <?!= JSON.stringify(modelos) ?>;
       console.log('MODELOS_POR_MARCA:', MODELOS_POR_MARCA);

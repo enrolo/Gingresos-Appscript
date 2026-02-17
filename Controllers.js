@@ -6,7 +6,10 @@ Controllers.NuevoIngreso = {
     const clientes = Services.ListasMaestras.get('Clientes', 'Cliente');
     const marcas = Services.ListasMaestras.get('Equipos', 'Marca');
     
-    // ¡borrar después de implementar linea ababjo! const modelos = Services.ListasMaestras.get('Equipos', 'Modelo');
+    //16-02
+    //const seriales = Services.ListasMaestras.get('Seriales', 'Serial');
+    //const seriales = Services.Seriales.getLista();
+    
     const modelos = Services.Modelos.getPorMarca(); // objeto agrupado
     const centrosCosto = Services.CentrosCosto.getPorCliente();
 
@@ -15,6 +18,7 @@ Controllers.NuevoIngreso = {
     template.marcas = marcas;
     template.modelos = modelos;
     template.centrosCosto = centrosCosto;
+    template.seriales = seriales;
     
     const html = template
       .evaluate()

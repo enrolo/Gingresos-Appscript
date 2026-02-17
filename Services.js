@@ -109,15 +109,16 @@ Services.Seriales = {
 
     const data = Models.Seriales.listar();
 
-    const lista = data.map(row => row[0]); // solo serial
+    const lista = data.map(row => String(row[0])); // solo serial (cambiado a string para evitar problemas con números)
 
+    // Guarda "cache" de seriales para validación rápida
     props.setProperty('seriales', JSON.stringify(lista));
 
     return lista;
   },
 
   registrarSiNoExiste(data) {
-    const serial = data.serial.trim();
+    const serial = String(data.serial).trim(); //asegurar que es string y eliminar espacios
     if (!serial) return;
 
     const lista = this.getLista();
