@@ -46,7 +46,7 @@ Controllers.NuevoIngreso = {
     
     // 3️⃣ Registrar el serial en la lista de seriales (si no existe)
     Services.Seriales.registrarSiNoExiste(data);
-
+    
     // 4️⃣ Respuesta simple a la vista
     return { ok: true };
   }

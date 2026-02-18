@@ -118,14 +118,17 @@ Services.Seriales = {
   },
 
   registrarSiNoExiste(data) {
-    const serial = String(data.serial).trim(); //asegurar que es string y eliminar espacios
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000); // espera hasta 30 segundos
+
+  try {
+    const serial = String(data.serial).trim();
     if (!serial) return;
 
     const lista = this.getLista();
 
     if (lista.includes(serial)) return;
 
-    // Guardar en hoja
     Models.Seriales.agregar([
       serial,
       data.cliente,
@@ -133,12 +136,18 @@ Services.Seriales = {
       data.modelo
     ]);
 
-    // Limpiar cache
     PropertiesService
       .getScriptProperties()
       .deleteProperty('seriales');
+
+  } finally {
+    lock.releaseLock();
   }
+}
+
 };
+
+
 
 Services.Ingresos = {
   guardar(data) {
