@@ -147,20 +147,51 @@ Services.Seriales = {
 
 };
 
-
-
+//18-02 nuevo service para ingresos, con validación y uso de correlativo con lock para evitar condiciones de carrera en caso de múltiples ingresos simultáneos
 Services.Ingresos = {
   guardar(data) {
-    Utils.Validaciones.requeridos(data, [
-      'cliente',
-      'marca',
-      'modelo',
-      'serial',
-      'centroCosto'
-    ]);
+  Utils.Validaciones.requeridos(data, [
+    'cliente',
+    'marca',
+    'modelo',
+    'serial',
+    'centroCosto'
+  ]);
 
-    Models.Ingresos.insertar(data);
+  const numeroIngreso =
+    Services.Correlativos.getSiguiente('ingresos');
 
-    return { ok: true };
+  Models.Ingresos.insertar(data, numeroIngreso);
+
+  return { ok: true };
+}
+};
+
+// 18-02 prueba de nuevo service para correlativos, con lock para evitar condiciones de carrera en caso de múltiples ingresos simultáneos
+Services.Correlativos = {
+  getSiguiente(nombre) {
+    const lock = LockService.getScriptLock();
+    lock.waitLock(5000);
+
+    try {
+      const props = PropertiesService.getScriptProperties();
+      const key = `correlativo_${nombre}`;
+
+      let valor = props.getProperty(key);
+
+      if (!valor) {
+        valor = 1;
+      } else {
+        valor = Number(valor) + 1;
+      }
+
+      props.setProperty(key, valor);
+
+      return valor;
+
+    } finally {
+      lock.releaseLock();
+    }
   }
 };
+

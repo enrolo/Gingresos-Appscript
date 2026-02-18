@@ -27,7 +27,7 @@ Models.ListasMaestras = {
 };
 
 Models.Ingresos = {
-  insertar(data) {
+  insertar(data, numeroIngreso) { //añadido numeroIngreso como parámetro para evitar condiciones de carrera
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
       .getSheetByName('INGRESOS_TALLER');
@@ -40,10 +40,12 @@ Models.Ingresos = {
       .getRange(1, 1, 1, sheet.getLastColumn())
       .getValues()[0];
 
-    const lastRow = sheet.getLastRow();
+      //cambiado para usar numeroIngreso pasado como parámetro, evitando así condiciones de carrera en caso de múltiples ingresos simultáneos
+      const nextRow = sheet.getLastRow() + 1;
+    /* const lastRow = sheet.getLastRow();
     const nextRow = lastRow + 1;
     const numeroIngreso = lastRow; // correlativo simple por ahora
-
+ */
     const row = new Array(headers.length).fill('');
 
     headers.forEach((h, i) => {
