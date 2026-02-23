@@ -15,9 +15,24 @@ Services.ListasMaestras = {
     props.setProperty(key, JSON.stringify(data));
     return data;
   },
-
+  
   clear() {
-    PropertiesService.getScriptProperties().deleteAllProperties();
+    //23-02 cambiado para preservar correlativo ingreso
+    //PropertiesService.getScriptProperties().deleteAllProperties();
+    const props = PropertiesService.getScriptProperties();
+    const all = props.getProperties();
+
+    Object.keys(all).forEach(key => {
+      // borrar solo caches
+      if (
+        key.startsWith('lista_') ||
+        key === 'modelos' ||
+        key === 'centrosCosto' ||
+        key === 'seriales'
+      ) {
+        props.deleteProperty(key);
+      }
+    });
   }
 };
 
