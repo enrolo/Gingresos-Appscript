@@ -39,7 +39,8 @@
     <label>Observaciones</label>
     <textarea id="obs"></textarea>
 
-    <button onclick="guardar()">Guardar</button>
+    <button id="btnGuardar" onclick="guardar()">Guardar</button>
+    <span id="estado" style="margin-left:10px;"></span>
 
     <div id="errorMsg"
          style="display:none; color:#b00020; margin-top:10px; font-weight:500;">
@@ -119,6 +120,9 @@
 
     <!-- Lógica mínima de vista -->
     <script>
+      //19-02 flag para evitar múltiples clicks en "Guardar" mientras se procesa la solicitud
+      let guardando = false;
+
       function mostrarError(texto) {
         const div = document.getElementById('errorMsg');
         div.textContent = texto;
@@ -126,6 +130,23 @@
       }
 
       function guardar() {
+
+        // Bloqueo contra doble clic
+        if (guardando) return;
+        guardando = true;
+
+        const btn = document.getElementById('btnGuardar');
+        const estado = document.getElementById('estado');
+        const errorDiv = document.getElementById('errorMsg');
+
+        // Reset visual
+        errorDiv.style.display = 'none';
+
+        // Bloquear botón
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+        estado.textContent = 'Procesando...';
+
         const data = {
           cliente: document.getElementById('cliente').value.trim(),
           marca: document.getElementById('marca').value.trim(),
@@ -135,14 +156,32 @@
           obs: document.getElementById('obs').value.trim()
         };
 
+        // Validación
         if (!data.cliente || !data.marca || !data.modelo || !data.serial) {
           mostrarError('Debes completar todos los campos obligatorios.');
+
+          // Restaurar estado
+          btn.disabled = false;
+          btn.textContent = 'Guardar';
+          estado.textContent = '';
+          guardando = false;
           return;
         }
 
         google.script.run
-          .withSuccessHandler(() => google.script.host.close())
-          .withFailureHandler(err => mostrarError(err.message))
+          .withSuccessHandler(() => {
+            estado.textContent = 'Guardado';
+            google.script.host.close();
+          })
+          .withFailureHandler(err => {
+            mostrarError(err.message);
+
+            // Restaurar para reintento
+            btn.disabled = false;
+            btn.textContent = 'Guardar';
+            estado.textContent = '';
+            guardando = false;
+          })
           .guardarNuevoIngreso(data);
       }
     </script>
