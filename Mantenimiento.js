@@ -27,6 +27,20 @@ const Mantenimiento = {
 
     SpreadsheetApp.getUi()
       .alert(`Correlativo sincronizado. Último valor: ${ultimo}`);
-  }
+  },
 
+  verEstadoSistema() {
+    const props = PropertiesService.getScriptProperties().getProperties();
+
+    const correlativo = props.correlativo_ingresos || 'NO DEFINIDO';
+    const cacheKeys = Object.keys(props)
+      .filter(k => k.startsWith('lista_') || k === 'modelos' || k === 'centrosCosto' || k === 'seriales');
+
+    SpreadsheetApp.getUi().alert(
+      'Estado del sistema',
+      `Correlativo ingresos: ${correlativo}\nCaches activos: ${cacheKeys.length}`,
+      SpreadsheetApp.getUi().ButtonSet.OK
+    );
+  }
 };
+

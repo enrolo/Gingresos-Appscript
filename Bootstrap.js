@@ -10,6 +10,7 @@ const Bootstrap = {
       .addSeparator()
       .addSubMenu( // 23-02 Mantenimiento añadido
         ui.createMenu('Mantenimiento')
+          .addItem('Ver estado del sistema', 'verEstadoSistema')
           .addItem('Sincronizar correlativo Ingresos', 'menuSyncCorrelativo')
           .addItem('Limpiar cache listas', 'limpiarCacheListas')
       )
