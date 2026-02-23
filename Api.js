@@ -27,6 +27,11 @@ function menuHistorial() {
   Controllers.Historial.abrir();
 }
 
+//23-02 Mantenimiento añadido para sincronizar correlativo de ingresos con el último valor en la hoja
+function menuSyncCorrelativo() {
+  Mantenimiento.sincronizarCorrelativoIngresos();
+}
+
 
 /**
  * =========================
