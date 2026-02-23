@@ -27,12 +27,6 @@ function menuHistorial() {
   Controllers.Historial.abrir();
 }
 
-//23-02 Mantenimiento añadido para sincronizar correlativo de ingresos con el último valor en la hoja
-function menuSyncCorrelativo() {
-  Mantenimiento.sincronizarCorrelativoIngresos();
-}
-
-
 /**
  * =========================
  * LLAMADAS DESDE HTML
@@ -63,7 +57,25 @@ function obtenerMarcas() {
  */
 
 // Limpia el cache de listas maestras
-function limpiarCacheListas() {
+function menulimpiarCacheListas() {
   Services.ListasMaestras.clear();
 }
 
+function verEstadoSistema() {
+  Mantenimiento.verEstadoSistema();
+}
+
+//23-02 Mantenimiento añadido para sincronizar correlativo de ingresos con el último valor en la hoja
+function menuSyncCorrelativo() {
+  const ui = SpreadsheetApp.getUi();
+
+  const resp = ui.alert(
+    'Mantenimiento',
+    'Se sincronizará el correlativo con la hoja.\n¿Continuar?',
+    ui.ButtonSet.YES_NO
+  );
+
+  if (resp !== ui.Button.YES) return;
+
+  Mantenimiento._sincronizarCorrelativoIngresos();
+}

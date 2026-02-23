@@ -15,7 +15,7 @@ Services.ListasMaestras = {
     props.setProperty(key, JSON.stringify(data));
     return data;
   },
-  
+
   clear() {
     //23-02 cambiado para preservar correlativo ingreso
     //PropertiesService.getScriptProperties().deleteAllProperties();
@@ -186,7 +186,7 @@ Services.Ingresos = {
 Services.Correlativos = {
   getSiguiente(nombre) {
     const lock = LockService.getScriptLock();
-    lock.waitLock(5000);
+    lock.waitLock(30000); // espera hasta 30 segundos
 
     try {
       const props = PropertiesService.getScriptProperties();

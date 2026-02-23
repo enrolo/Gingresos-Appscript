@@ -1,6 +1,6 @@
 const Mantenimiento = {
 
-  sincronizarCorrelativoIngresos() {
+  _sincronizarCorrelativoIngresos() {
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
       .getSheetByName('INGRESOS_TALLER');
