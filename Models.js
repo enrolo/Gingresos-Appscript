@@ -140,13 +140,26 @@ Models.Seriales = {
       .getValues();
   },
 
-  agregar(fila) {
+  //obsoleta por guardado numérico serial en sheets, pero se deja por si se quiere volver a formato numérico
+  /* agregar(fila) {
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
       .getSheetByName('SERIALES');
 
     sheet.appendRow(fila);
-  }
+  } */
+
+  agregar(fila) {
+  const sheet = SpreadsheetApp
+    .getActiveSpreadsheet()
+    .getSheetByName('SERIALES');
+
+  const lastRow = sheet.getLastRow() + 1;
+  const range = sheet.getRange(lastRow, 1, 1, fila.length);
+
+  range.setNumberFormat("@");   // Fuerza formato texto
+  range.setValues([fila]);      // Inserta datos
+}
 };
 
 
