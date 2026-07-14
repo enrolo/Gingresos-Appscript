@@ -34,7 +34,7 @@ const Mantenimiento = {
 
     const correlativo = props.correlativo_ingresos || 'NO DEFINIDO';
     const cacheKeys = Object.keys(props)
-      .filter(k => k.startsWith('lista_') || k === 'modelos' || k === 'centrosCosto' || k === 'seriales');
+      .filter(k => k.startsWith('lista_') || k === 'modelos' || k === 'centrosCosto');
 
     SpreadsheetApp.getUi().alert(
       'Estado del sistema',

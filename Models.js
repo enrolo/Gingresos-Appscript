@@ -125,6 +125,22 @@ Models.CentrosCosto = {
 };
 
 Models.Seriales = {
+  existe(serial) {
+    const sheet = SpreadsheetApp
+      .getActiveSpreadsheet()
+      .getSheetByName('SERIALES');
+
+    if (!sheet) throw new Error('No existe la hoja SERIALES');
+    if (sheet.getLastRow() < 2) return false;
+
+    const encontrado = sheet
+      .createTextFinder(serial)
+      .matchEntireCell(true)
+      .findNext();
+
+    return encontrado !== null;
+  },
+
   listar() {
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
@@ -139,15 +155,6 @@ Models.Seriales = {
       .getRange(2, 1, lastRow - 1, 4)
       .getValues();
   },
-
-  //obsoleta por guardado numérico serial en sheets, pero se deja por si se quiere volver a formato numérico
-  /* agregar(fila) {
-    const sheet = SpreadsheetApp
-      .getActiveSpreadsheet()
-      .getSheetByName('SERIALES');
-
-    sheet.appendRow(fila);
-  } */
 
   agregar(fila) {
   const sheet = SpreadsheetApp

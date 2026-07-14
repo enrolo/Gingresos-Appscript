@@ -5,11 +5,7 @@ Controllers.NuevoIngreso = {
     //llamada para buscar clientes, marcas y modelos (provisorio modelos)
     const clientes = Services.ListasMaestras.get('Clientes', 'Cliente');
     const marcas = Services.ListasMaestras.get('Equipos', 'Marca');
-    
-    //16-02
-    //const seriales = Services.ListasMaestras.get('Seriales', 'Serial');
-    //const seriales = Services.Seriales.getLista();
-    
+
     const modelos = Services.Modelos.getPorMarca(); // objeto agrupado
     const centrosCosto = Services.CentrosCosto.getPorCliente();
 
@@ -18,8 +14,7 @@ Controllers.NuevoIngreso = {
     template.marcas = marcas;
     template.modelos = modelos;
     template.centrosCosto = centrosCosto;
-    //template.seriales = seriales;
-    
+
     const html = template
       .evaluate()
       .setWidth(400)

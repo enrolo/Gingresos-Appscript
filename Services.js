@@ -27,8 +27,7 @@ Services.ListasMaestras = {
       if (
         key.startsWith('lista_') ||
         key === 'modelos' ||
-        key === 'centrosCosto' ||
-        key === 'seriales'
+        key === 'centrosCosto'
       ) {
         props.deleteProperty(key);
       }
@@ -114,23 +113,6 @@ Services.CentrosCosto = {
 
 //registro de seriales, si no existe la inserta, si existe no hace nada
 Services.Seriales = {
-  getLista() {
-    const props = PropertiesService.getScriptProperties();
-    const cached = props.getProperty('seriales');
-
-    if (cached) {
-      return JSON.parse(cached);
-    }
-
-    const data = Models.Seriales.listar();
-
-    const lista = data.map(row => String(row[0])); // solo serial (cambiado a string para evitar problemas con números)
-
-    // Guarda "cache" de seriales para validación rápida
-    props.setProperty('seriales', JSON.stringify(lista));
-
-    return lista;
-  },
 
   registrarSiNoExiste(data) {
   const lock = LockService.getScriptLock();
@@ -140,9 +122,7 @@ Services.Seriales = {
     const serial = String(data.serial).trim();
     if (!serial) return;
 
-    const lista = this.getLista();
-
-    if (lista.includes(serial)) return;
+    if (Models.Seriales.existe(serial)) return;
 
     Models.Seriales.agregar([
       serial,
@@ -150,10 +130,6 @@ Services.Seriales = {
       data.marca,
       data.modelo
     ]);
-
-    PropertiesService
-      .getScriptProperties()
-      .deleteProperty('seriales');
 
   } finally {
     lock.releaseLock();
