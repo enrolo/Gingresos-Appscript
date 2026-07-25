@@ -111,78 +111,60 @@ Services.CentrosCosto = {
   }
 };
 
-//registro de seriales, si no existe la inserta, si existe no hace nada
-Services.Seriales = {
 
-  registrarSiNoExiste(data) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(30000); // espera hasta 30 segundos
 
-  try {
-    const serial = String(data.serial).trim();
-    if (!serial) return;
-
-    if (Models.Seriales.existe(serial)) return;
-
-    Models.Seriales.agregar([
-      serial,
-      data.cliente,
-      data.marca,
-      data.modelo
-    ]);
-
-  } finally {
-    lock.releaseLock();
-  }
-}
-
-};
-
-//18-02 nuevo service para ingresos, con validación y uso de correlativo con lock para evitar condiciones de carrera en caso de múltiples ingresos simultáneos
 Services.Ingresos = {
   guardar(data) {
-  Utils.Validaciones.requeridos(data, [
-    'cliente',
-    'marca',
-    'modelo',
-    'serial',
-    'centroCosto'
-  ]);
+    Utils.Validaciones.requeridos(data, [
+      'cliente',
+      'marca',
+      'modelo',
+      'serial',
+      'centroCosto'
+    ]);
 
-  const numeroIngreso =
-    Services.Correlativos.getSiguiente('ingresos');
-
-  Models.Ingresos.insertar(data, numeroIngreso);
-
-  return { ok: true };
-}
-};
-
-// 18-02 prueba de nuevo service para correlativos, con lock para evitar condiciones de carrera en caso de múltiples ingresos simultáneos
-Services.Correlativos = {
-  getSiguiente(nombre) {
     const lock = LockService.getScriptLock();
-    lock.waitLock(30000); // espera hasta 30 segundos
+    lock.waitLock(30000);
 
     try {
-      const props = PropertiesService.getScriptProperties();
-      const key = `correlativo_${nombre}`;
+      const numeroIngreso = Services.Correlativos._siguiente('ingresos');
 
-      let valor = props.getProperty(key);
+      Models.Ingresos.insertar(data, numeroIngreso);
 
-      if (!valor) {
-        valor = 1;
-      } else {
-        valor = Number(valor) + 1;
+      const serial = String(data.serial).trim();
+      if (serial && !Models.Seriales.existe(serial)) {
+        Models.Seriales.agregar([
+          serial,
+          data.cliente,
+          data.marca,
+          data.modelo
+        ]);
       }
-
-      props.setProperty(key, valor);
-
-      return valor;
 
     } finally {
       lock.releaseLock();
     }
+
+    return { ok: true };
+  }
+};
+
+Services.Correlativos = {
+  _siguiente(nombre) {
+    const props = PropertiesService.getScriptProperties();
+    const key = `correlativo_${nombre}`;
+
+    let valor = props.getProperty(key);
+
+    if (!valor) {
+      valor = 1;
+    } else {
+      valor = Number(valor) + 1;
+    }
+
+    props.setProperty(key, valor);
+
+    return valor;
   }
 };
 

@@ -34,7 +34,7 @@ function obtenerClientes() {
 
 // opcional para obtención dinámica de marcas
 function obtenerMarcas() {
-  return Services.ListasMaestras.get('Marcas', 'Marca');
+  return Services.ListasMaestras.get('Equipos', 'Marca');
 }
 
 

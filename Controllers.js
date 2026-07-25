@@ -36,13 +36,10 @@ Controllers.NuevoIngreso = {
       throw new Error('Datos incompletos. No se puede guardar el ingreso.');
     }
 
-    // 2️⃣ Delegar la lógica de negocio al Service
+    // 2️⃣ Delegar lógica de negocio al Service (correlativo, inserción y serial en una sola operación atómica)
     Services.Ingresos.guardar(data);
     
-    // 3️⃣ Registrar el serial en la lista de seriales (si no existe)
-    Services.Seriales.registrarSiNoExiste(data);
-    
-    // 4️⃣ Respuesta simple a la vista
+    // 3️⃣ Respuesta simple a la vista
     return { ok: true };
   }
 };

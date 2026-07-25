@@ -42,10 +42,6 @@ Models.Ingresos = {
 
       //cambiado para usar numeroIngreso pasado como parámetro, evitando así condiciones de carrera en caso de múltiples ingresos simultáneos
       const nextRow = sheet.getLastRow() + 1;
-    /* const lastRow = sheet.getLastRow();
-    const nextRow = lastRow + 1;
-    const numeroIngreso = lastRow; // correlativo simple por ahora
- */
     const row = new Array(headers.length).fill('');
 
     headers.forEach((h, i) => {
@@ -133,12 +129,15 @@ Models.Seriales = {
     if (!sheet) throw new Error('No existe la hoja SERIALES');
     if (sheet.getLastRow() < 2) return false;
 
-    const encontrado = sheet
-      .createTextFinder(serial)
-      .matchEntireCell(true)
-      .findNext();
+    const normalizado = String(serial).trim();
+    if (!normalizado) return false;
 
-    return encontrado !== null;
+    const datos = sheet
+      .getRange(2, 1, sheet.getLastRow() - 1, 1)
+      .getValues()
+      .flat();
+
+    return datos.some(valor => String(valor).trim() === normalizado);
   },
 
   listar() {

@@ -5,6 +5,6 @@
     "types": ["google-apps-script"],
     "strict": true
   },
-  "include": ["src/**/*.js"],
+  "include": ["*.js"],
   "exclude": ["node_modules"]
 }
