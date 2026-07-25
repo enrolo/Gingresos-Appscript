@@ -218,6 +218,25 @@ mediano plazo:
 | Mejorar atomicidad del guardado (un solo LockService para correlativo + inserción + serial) | Hecho | `fa8342c` |
 | Eliminar `Services.Seriales` (absorbido en `Services.Ingresos.guardar()`) | Hecho | `fa8342c` |
 
+### Fix: advertencia de serial existente en frontend (25-jul-2026)
+
+| Tarea | Estado | Detalle |
+|---|---|---|
+| Corregir nombre de hoja en Models (`'SERIALES'` → `'Seriales'`) | Hecho | `getSheetByName()` es case-sensitive y la hoja real se llama "Seriales" |
+| Endpoint `verificarSerial()` en Api.js | Hecho | Expone `Models.Seriales.existe()` al frontend vía `google.script.run` |
+| Confirmación inline en `NuevoIngreso.html` | Hecho | Antes de guardar, verifica si el serial ya existe. Si existe, muestra mensaje: *"El serial 'X' ya está registrado anteriormente. ¿Desea continuar?"* con botones Continuar/Cancelar. Respeta el flag anti-doble-clic existente. |
+
+**Flujo nuevo:**
+```
+Usuario presiona Guardar
+  → Validación de campos obligatorios
+  → google.script.run.verificarSerial(serial)
+    → Si NO existe → guardar directo
+    → Si SÍ existe → mostrar confirmación inline
+      → Continuar → guardar normalmente
+      → Cancelar → restaurar botón, usuario puede editar
+```
+
 ### P2 — Pendiente
 
 - **CambioEstado** (8-12h): formulario para cambiar estado de equipos
