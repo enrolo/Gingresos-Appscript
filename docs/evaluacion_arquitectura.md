@@ -224,9 +224,9 @@ mediano plazo:
 - **Historial** (6-8h): consulta de historial de movimientos por serial
 - **TTL en caché** (3-4h): usar `CacheService` para datos que pueden expirar
 
-### Decisión pendiente
+### Decisión tomada (25-jul-2026)
 
-Antes de implementar CambioEstado, Cotización o PDFs, decidir si **refactorizar** (seguir en GAS) o **rehacer** (migrar a web stack). Ver sección 4 para análisis costo-beneficio.
+**Se continuará en Google Apps Script** hasta terminar el proyecto ideado en principio (CambioEstado, Historial, Cotización, PDFs). Se pospone cualquier migración a web stack. Ver sección 4 para el análisis que fundamenta esta decisión.
 
 ---
 
@@ -245,6 +245,6 @@ La planilla actual está ignorada en `.gitignore` (`docs/Planilla_prueba.xlsx`).
 
 ## 7. Próximo paso inmediato
 
-1. **Decidir camino** (refactorizar GAS vs. rehacer web) antes de comprometer horas en CambioEstado/Historial.
+1. ~~Decidir camino~~ → **Decidido (25-jul-2026): continuar en GAS.**
 2. **Conseguir/crear planilla de prueba realista** para validar los fixes de P0/P1 antes de implementar features nuevas.
-3. Si se elige **refactorizar**, comenzar con **P2-1: CambioEstado** (8-12h).
+3. **Comenzar con P2-1: CambioEstado** (8-12h).
