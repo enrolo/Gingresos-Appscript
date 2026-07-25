@@ -27,6 +27,11 @@ function guardarNuevoIngreso(data) {
   return Controllers.NuevoIngreso.guardar(data);
 }
 
+// Verificar si un serial ya existe en la hoja Seriales (usado por el frontend)
+function verificarSerial(serial) {
+  return Models.Seriales.existe(serial);
+}
+
 // (Opcional si luego cargas clientes dinámicamente)
 function obtenerClientes() {
   return Services.ListasMaestras.get('Clientes', 'Cliente');

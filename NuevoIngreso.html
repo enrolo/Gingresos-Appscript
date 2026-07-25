@@ -46,6 +46,15 @@
          style="display:none; color:#b00020; margin-top:10px; font-weight:500;">
     </div>
 
+    <div id="confirmMsg"
+         style="display:none; color:#856404; margin-top:10px; padding:10px; background:#fff3cd; border:1px solid #ffc107; border-radius:4px;">
+      <span id="confirmText"></span>
+      <div style="margin-top:8px;">
+        <button id="btnContinuar" style="width:auto; margin-right:8px; padding:6px 16px;">Continuar</button>
+        <button id="btnCancelar" style="width:auto; padding:6px 16px; background:#e0e0e0; border:1px solid #bbb;">Cancelar</button>
+      </div>
+    </div>
+
     <!-- Datos inyectados desde el Controller para clientes -->
     <script>
       const CLIENTES = <?!= JSON.stringify(clientes) ?>;
@@ -118,10 +127,11 @@
 
 
 
-    <!-- Lógica mínima de vista -->
+    <!-- Lógica de guardado con verificación de serial existente -->
     <script>
-      //19-02 flag para evitar múltiples clicks en "Guardar" mientras se procesa la solicitud
+      // flag para evitar múltiples clicks mientras se procesa
       let guardando = false;
+      let dataPendiente = null;
 
       function mostrarError(texto) {
         const div = document.getElementById('errorMsg');
@@ -129,23 +139,22 @@
         div.style.display = 'block';
       }
 
-      function guardar() {
+      function restaurarBoton() {
+        const btn = document.getElementById('btnGuardar');
+        btn.disabled = false;
+        btn.textContent = 'Guardar';
+        document.getElementById('estado').textContent = '';
+        guardando = false;
+      }
 
-        // Bloqueo contra doble clic
+      function guardar() {
         if (guardando) return;
         guardando = true;
 
-        const btn = document.getElementById('btnGuardar');
-        const estado = document.getElementById('estado');
         const errorDiv = document.getElementById('errorMsg');
-
-        // Reset visual
+        const confirmDiv = document.getElementById('confirmMsg');
         errorDiv.style.display = 'none';
-
-        // Bloquear botón
-        btn.disabled = true;
-        btn.textContent = 'Guardando...';
-        estado.textContent = 'Procesando...';
+        confirmDiv.style.display = 'none';
 
         const data = {
           cliente: document.getElementById('cliente').value.trim(),
@@ -156,34 +165,72 @@
           obs: document.getElementById('obs').value.trim()
         };
 
-        // Validación
         if (!data.cliente || !data.marca || !data.modelo || !data.serial) {
           mostrarError('Debes completar todos los campos obligatorios.');
-
-          // Restaurar estado
-          btn.disabled = false;
-          btn.textContent = 'Guardar';
-          estado.textContent = '';
-          guardando = false;
+          restaurarBoton();
           return;
         }
 
+        dataPendiente = data;
+
+        const btn = document.getElementById('btnGuardar');
+        btn.disabled = true;
+        document.getElementById('estado').textContent = 'Verificando serial...';
+
         google.script.run
-          .withSuccessHandler(() => {
-            estado.textContent = 'Guardado';
+          .withSuccessHandler(function(existe) {
+            if (existe) {
+              mostrarConfirmacion(data.serial);
+            } else {
+              ejecutarGuardado();
+            }
+          })
+          .withFailureHandler(function(err) {
+            mostrarError(err.message);
+            restaurarBoton();
+          })
+          .verificarSerial(data.serial);
+      }
+
+      function mostrarConfirmacion(serial) {
+        document.getElementById('confirmText').textContent =
+          'El serial "' + serial + '" ya está registrado anteriormente. ¿Desea continuar con el ingreso?';
+        document.getElementById('confirmMsg').style.display = 'block';
+        document.getElementById('btnGuardar').style.display = 'none';
+        document.getElementById('estado').textContent = '';
+      }
+
+      function cancelarConfirmacion() {
+        document.getElementById('confirmMsg').style.display = 'none';
+        document.getElementById('btnGuardar').style.display = '';
+        restaurarBoton();
+      }
+
+      function ejecutarGuardado() {
+        const btn = document.getElementById('btnGuardar');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+        btn.style.display = '';
+        document.getElementById('estado').textContent = 'Procesando...';
+        document.getElementById('errorMsg').style.display = 'none';
+        document.getElementById('confirmMsg').style.display = 'none';
+
+        google.script.run
+          .withSuccessHandler(function() {
+            document.getElementById('estado').textContent = 'Guardado';
             google.script.host.close();
           })
-          .withFailureHandler(err => {
+          .withFailureHandler(function(err) {
             mostrarError(err.message);
-
-            // Restaurar para reintento
-            btn.disabled = false;
-            btn.textContent = 'Guardar';
-            estado.textContent = '';
-            guardando = false;
+            restaurarBoton();
           })
-          .guardarNuevoIngreso(data);
+          .guardarNuevoIngreso(dataPendiente);
       }
+
+      document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById('btnContinuar').addEventListener('click', ejecutarGuardado);
+        document.getElementById('btnCancelar').addEventListener('click', cancelarConfirmacion);
+      });
     </script>
 
   </body>

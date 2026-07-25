@@ -124,9 +124,9 @@ Models.Seriales = {
   existe(serial) {
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
-      .getSheetByName('SERIALES');
+      .getSheetByName('Seriales');
 
-    if (!sheet) throw new Error('No existe la hoja SERIALES');
+    if (!sheet) throw new Error('No existe la hoja Seriales');
     if (sheet.getLastRow() < 2) return false;
 
     const normalizado = String(serial).trim();
@@ -143,9 +143,9 @@ Models.Seriales = {
   listar() {
     const sheet = SpreadsheetApp
       .getActiveSpreadsheet()
-      .getSheetByName('SERIALES');
+      .getSheetByName('Seriales');
 
-    if (!sheet) throw new Error('No existe la hoja SERIALES');
+    if (!sheet) throw new Error('No existe la hoja Seriales');
 
     const lastRow = sheet.getLastRow();
     if (lastRow < 2) return [];
@@ -158,7 +158,7 @@ Models.Seriales = {
   agregar(fila) {
   const sheet = SpreadsheetApp
     .getActiveSpreadsheet()
-    .getSheetByName('SERIALES');
+    .getSheetByName('Seriales');
 
   const lastRow = sheet.getLastRow() + 1;
   const range = sheet.getRange(lastRow, 1, 1, fila.length);
